@@ -26,4 +26,4 @@ Keep the API running on port 4173 and run `npm run dev` in a second terminal for
 
 Speech recognition runs on the application host with [Whisper](https://github.com/ggml-org/whisper.cpp). Playback uses [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) for English and Hindi and [Bol TTS](https://huggingface.co/shreyask/bol-tts-marathi-onnx) for Marathi. No API key is required. The app keeps the chat in the open tab and deletes temporary microphone files after transcription.
 
-The guided topics continue to work when Ollama is unavailable. The model runs on the application host and uses a small set of verified reference notes. For current rates, rules, and personal account access, JanSathi directs users to official sources and banking providers.
+The guided topics continue to work when Ollama is unavailable. JanSathi checks live gold, policy and deposit rates against their publishers' pages. Other current questions use recent results from selected publishers, or Brave Search or Firecrawl when configured in `.env`. When a current figure cannot be confirmed, the app offers links to check.

@@ -47,6 +47,16 @@ export const guides = {
 };
 
 export const notices = {
+  liveLinks: {
+    en: 'I found these recent reports. For the exact rate, fee, or rule, check the official provider before making a decision.',
+    hi: 'मुझे ये हाल की खबरें मिलीं। सही दर, शुल्क या नियम के लिए फैसला लेने से पहले आधिकारिक स्रोत देखें।',
+    mr: 'मला या अलीकडच्या बातम्या सापडल्या. नेमका दर, शुल्क किंवा नियम जाणून घेण्यासाठी निर्णयापूर्वी अधिकृत स्रोत पाहा.',
+  },
+  liveUnavailable: {
+    en: 'I couldn’t verify a current answer from the sources I checked. Use the links below for the latest published information.',
+    hi: 'जिन स्रोतों को मैंने देखा, उनसे ताज़ा जवाब की पुष्टि नहीं हो पाई। नई जानकारी के लिए नीचे दिए गए लिंक देखें।',
+    mr: 'तपासलेल्या स्रोतांमधून सध्याच्या माहितीची खात्री झाली नाही. नव्या माहितीसाठी खालील दुवे उघडा.',
+  },
   unavailable: {
     en: 'I couldn’t answer that right now. Try again or choose a banking topic.',
     hi: 'अभी मैं इसका जवाब नहीं दे पाया। फिर से कोशिश करें या कोई बैंकिंग विषय चुनें।',

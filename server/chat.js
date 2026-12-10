@@ -1,9 +1,9 @@
 import { guides, notices, references } from '../shared/guides.js';
 import { hasLanguage } from '../shared/languages.js';
 import { generateReply } from './ollama.js';
+import { getResearch, researchIntent } from './research.js';
 
 const accountAction = /\b(?:my|mera|meri|majha)\s+(?:bank\s+)?(?:account balance|balance|transactions?|mini[ -]?statement)\b|^(?:please\s+)?(?:check|show|tell me)\s+(?:me\s+)?(?:my\s+)?(?:account\s+)?balance\b|^(?:please\s+)?(?:send|transfer|pay)\s+(?:₹|rs\.?\s*|inr\s*|money\b|\d)|(?:मेरा|मेरी|माझ्या|माझे|माझा).*(?:बैलेंस|बॅलन्स|शिल्लक|लेनदेन|व्यवहार)|(?:रुपये|रुपए|₹)\s*(?:पाठव|भेज)/iu;
-const liveFacts = /\b(?:today'?s?|latest|current|right now|as of|updated|202[6-9])\b.*\b(?:rate|charges?|fees?|rules?|limit|deadline|eligibility)\b|\b(?:rate|charges?|fees?|rules?|limit|deadline|eligibility)\b.*\b(?:today|latest|current|right now|202[6-9])\b|(?:आज|ताज़ा|ताजा|अभी|सध्या|नवीन).*(?:दर|ब्याज|व्याज|शुल्क|मर्यादा|नियम|सीमा)|(?:दर|ब्याज|व्याज|शुल्क|मर्यादा|नियम|सीमा).*(?:आज|अभी|सध्या)/iu;
 
 export function readChat(body) {
   if (!hasLanguage(body?.language) || !Array.isArray(body.messages) || body.messages.length > 11) return null;
@@ -30,10 +30,6 @@ export function prepareChat({ messages, language, topic }) {
   }
   const matched = (text) => Object.keys(guides).filter(id => guides[id].keywords.test(text));
   const matches = [...new Set([topic, ...matched(question)].filter(Boolean))];
-  if (liveFacts.test(question)) {
-    const official = matches.length ? matches.flatMap(id => guides[id].sources) : ['rbi'];
-    return { handoff: { text: notices.current[language], sources: references(official), mode: 'guide' } };
-  }
   const context = [...new Set([...matches, ...matched(messages.at(-3)?.content ?? '')])].slice(0, 3);
   const guide = matches.map(id => guides[id])[0];
   const fallback = guide ? { text: guide[language], sources: references(guide.sources), mode: 'guide' } : null;
@@ -41,11 +37,23 @@ export function prepareChat({ messages, language, topic }) {
     context,
     fallback,
     handoff: topic ? fallback : null,
+    research: researchIntent(question, messages.at(-3)?.content),
   };
 }
 
 export async function answerChat(chat, signal) {
-  const { handoff, fallback, context } = prepareChat(chat);
+  const { handoff, fallback, context, research } = prepareChat(chat);
   if (handoff) return handoff;
+  if (research) {
+    const { reply, evidence, links, hasHeadlines } = await getResearch(chat, research, signal);
+    if (reply) return reply;
+    const grounded = evidence.length && await generateReply(chat, context, signal, evidence);
+    if (grounded) return grounded;
+    return {
+      text: (hasHeadlines ? notices.liveLinks : notices.liveUnavailable)[chat.language] ?? notices.liveUnavailable.en,
+      sources: links.length ? links : (fallback?.sources ?? references(['rbi'])),
+      mode: 'guide',
+    };
+  }
   return await generateReply(chat, context, signal) ?? fallback;
 }

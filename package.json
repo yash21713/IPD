@@ -16,6 +16,7 @@
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource-variable/noto-sans-devanagari": "^5.3.2",
+    "cheerio": "^1.2.0",
     "espeak-ng": "^1.0.2",
     "express": "^5.2.1",
     "fflate": "^0.8.4",

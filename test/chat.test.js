@@ -19,10 +19,7 @@ test('all localized topics can answer immediately from official guides', async (
   }
 });
 
-test('requests about live rates and personal account access take the official handoff', async () => {
-  const rates = await answerChat(readChat(question('What is the current RBI repo rate?')));
-  assert.equal(rates.mode, 'guide');
-  assert.doesNotMatch(rates.text, /\d+\s*%/);
+test('requests for personal account access take the official handoff', async () => {
   const balance = await answerChat(readChat(question('Check my balance')));
   assert.equal(balance.mode, 'guide');
   assert.match(balance.text, /official app/);
