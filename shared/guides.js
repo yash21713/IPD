@@ -1,0 +1,69 @@
+export const sources = {
+  janDhan: { title: 'PM Jan Dhan Yojana', url: 'https://pmjdy.gov.in/scheme' },
+  upi: { title: 'NPCI · UPI help', url: 'https://www.npci.org.in/what-we-do/upi/faqs' },
+  safety: { title: 'RBI · Safe digital banking', url: 'https://www.rbi.org.in/scripts/FS_PressRelease.aspx?prid=53185' },
+  fraud: { title: 'National Cyber Crime Reporting Portal', url: 'https://www.cybercrime.gov.in/' },
+  schemes: { title: 'Government of India · myScheme', url: 'https://www.myscheme.gov.in/' },
+  kyc: { title: 'RBI · KYC guidance', url: 'https://www.rbi.org.in/Scripts/FAQView.aspx?Id=144' },
+  rbi: { title: 'Reserve Bank of India', url: 'https://www.rbi.org.in/' },
+  complaint: { title: 'RBI · Complaint Management System', url: 'https://cms.rbi.org.in/' },
+};
+
+export const topics = ['account', 'upi', 'schemes', 'safety'];
+
+export const guides = {
+  account: {
+    sources: ['janDhan', 'kyc'],
+    keywords: /\b(savings account|bank account|jan[ -]?dhan|pmjdy|kyc|zero[ -]?balance)\b|जन\s*धन|जनधन|बचत खात|बैंक खात|बँक खात|केवाईसी|केवायसी/iu,
+    facts: 'PMJDY provides a basic savings account to people without another bank account, through a branch or Bank Mitra. It has no minimum balance requirement. A bank or Bank Mitra can explain the documents accepted for their branch or outlet. Avoid universal lists of documents.',
+    en: 'If you do not have a bank account, ask a bank branch or Bank Mitra about a Jan Dhan account. It is a basic savings account with no minimum balance. Ask which documents you can bring before you travel.',
+    hi: 'अगर आपका बैंक खाता नहीं है, तो बैंक शाखा या बैंक मित्र से जन धन खाते के बारे में पूछें। इस बचत खाते में न्यूनतम रकम रखना ज़रूरी नहीं है। जाने से पहले पूछ लें कि कौन से कागज़ ले जाने हैं।',
+    mr: 'तुमचे बँक खाते नसेल, तर बँक शाखेत किंवा बँक मित्राकडे जन धन खात्याबद्दल विचारा. या बचत खात्यात किमान रक्कम ठेवावी लागत नाही. जाण्याआधी कोणती कागदपत्रे लागतील ते विचारा.',
+  },
+  upi: {
+    sources: ['upi', 'safety'],
+    keywords: /\b(upi|qr code|digital payment)\b|यूपीआय|यूपीआई|यूपीआइ|क्यू\s*आर|क्यूआर|ऑनलाइन पेमेंट/iu,
+    facts: 'UPI lets people pay from a linked bank account. In a UPI app, check the recipient name and amount before authorising a payment. Never share a UPI PIN. A UPI PIN is not needed to receive money. For a failed payment check the app status before retrying and contact the bank or app support.',
+    en: 'UPI lets you send money from your bank account using a payment app. Check the name and amount before paying. You never need to enter a UPI PIN to receive money.',
+    hi: 'यूपीआई से आप पेमेंट ऐप के ज़रिए अपने बैंक खाते से पैसे भेज सकते हैं। पैसे भेजने से पहले नाम और रकम जाँचें। पैसे पाने के लिए यूपीआई पिन डालने की ज़रूरत नहीं होती।',
+    mr: 'यूपीआयने पेमेंट अ‍ॅपमधून बँक खात्यातील पैसे पाठवता येतात. पैसे पाठवण्यापूर्वी नाव आणि रक्कम तपासा. पैसे मिळवण्यासाठी यूपीआय पिन टाकावा लागत नाही.',
+  },
+  schemes: {
+    sources: ['schemes', 'janDhan'],
+    keywords: /\b(schemes?|subsidy|government benefits?|pension yojana|pm[ -]?kisan)\b|योजना|अनुदान|सरकारी मदत|पीएम\s*किसान/iu,
+    facts: 'The government myScheme portal helps people find government schemes and check official eligibility and application steps. PMJDY is a financial inclusion scheme for people without a bank account. Do not assume that a person qualifies or state benefit amounts from memory.',
+    en: 'You can look for government schemes on myScheme. Start with your state and what you need, such as farming support, a pension, or a bank account. Check the scheme page for who can apply and what papers you need.',
+    hi: 'सरकारी योजनाएँ खोजने के लिए माई स्कीम पोर्टल का इस्तेमाल करें। अपना राज्य और ज़रूरत चुनें, जैसे खेती की मदद, पेंशन या बैंक खाता। योजना के पेज पर देखें कि कौन आवेदन कर सकता है और कौन से कागज़ चाहिए।',
+    mr: 'सरकारी योजना शोधण्यासाठी मायस्कीम पोर्टल वापरा. तुमचे राज्य आणि गरज निवडा, जसे शेतीसाठी मदत, पेन्शन किंवा बँक खाते. अर्ज कोण करू शकतो आणि कोणती कागदपत्रे लागतात ते योजनेच्या पानावर पाहा.',
+  },
+  safety: {
+    sources: ['safety', 'fraud'],
+    keywords: /\b(scam|fraud|fraudulent|phishing|otp|stolen|1930|cheat(?:ed)?|suspicious)\b|फसवणूक|ठगी|धोखा|धोखाधड़ी|ओटीपी|फ्रॉड|स्कैम/iu,
+    facts: 'Never disclose an OTP, PIN, or password. If money was lost or a transfer was unauthorized, immediately contact your bank using its official number, call 1930 in India, and report on the National Cyber Crime Reporting Portal. Do not promise recovery.',
+    en: 'Keep your OTP, PIN and password to yourself. If you lost money or see a payment you did not make, contact your bank using its official number and call 1930 right away. You can also report it on the cybercrime portal.',
+    hi: 'अपना ओटीपी, पिन और पासवर्ड किसी को न बताएं। अगर पैसे चले गए हैं या कोई ऐसा भुगतान दिखे जो आपने नहीं किया, तो अपने बैंक के आधिकारिक नंबर पर संपर्क करें और तुरंत 1930 पर कॉल करें। साइबर अपराध पोर्टल पर भी शिकायत कर सकते हैं।',
+    mr: 'तुमचा ओटीपी, पिन आणि पासवर्ड कोणालाही सांगू नका. पैसे गेले असतील किंवा तुम्ही न केलेले पेमेंट दिसले, तर बँकेच्या अधिकृत क्रमांकावर संपर्क करा आणि लगेच 1930 वर फोन करा. सायबर गुन्हे पोर्टलवरही तक्रार करू शकता.',
+  },
+};
+
+export const notices = {
+  unavailable: {
+    en: 'I couldn’t answer that right now. Try again or choose a banking topic.',
+    hi: 'अभी मैं इसका जवाब नहीं दे पाया। फिर से कोशिश करें या कोई बैंकिंग विषय चुनें।',
+    mr: 'आत्ता उत्तर देता आले नाही. पुन्हा प्रयत्न करा किंवा बँकिंगचा विषय निवडा.',
+  },
+  current: {
+    en: 'Please check the official page or ask your bank for the latest rates, fees, or rules. If you tell me which scheme or bank you mean, I can help you understand what to look for.',
+    hi: 'ताज़ा दरें, शुल्क या नियम आधिकारिक वेबसाइट पर देखें या अपने बैंक से पूछें। अगर आप योजना या बैंक का नाम बताएँ, तो मैं समझा सकता हूँ कि क्या देखना है।',
+    mr: 'नवीन दर, शुल्क किंवा नियम अधिकृत संकेतस्थळावर पाहा किंवा तुमच्या बँकेला विचारा. योजना किंवा बँकेचे नाव सांगितले, तर काय पाहायचे ते मी समजावून सांगेन.',
+  },
+  private: {
+    en: 'Use your bank’s official app, branch or Bank Mitra to check your account or move money. I can explain the steps here. Keep your PIN and OTP private.',
+    hi: 'खाता देखने या पैसे भेजने के लिए अपने बैंक के आधिकारिक ऐप, शाखा या बैंक मित्र का इस्तेमाल करें। मैं यहाँ इसके तरीके समझा सकता हूँ। अपना पिन और ओटीपी अपने पास रखें।',
+    mr: 'खाते पाहण्यासाठी किंवा पैसे पाठवण्यासाठी बँकेचे अधिकृत अ‍ॅप, शाखा किंवा बँक मित्र वापरा. मी इथे त्या पायऱ्या समजावून सांगू शकतो. तुमचा पिन आणि ओटीपी गुप्त ठेवा.',
+  },
+};
+
+export function references(ids) {
+  return [...new Set(ids)].map(id => sources[id]);
+}
