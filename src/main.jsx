@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   ArrowRight, ArrowUp, ArrowUpRight, AudioLines, ChevronDown, CircleHelp,
-  Landmark, Languages, MessageCircle, Mic, Plus, ScanLine, ShieldCheck, Sprout, Square, Volume2, X,
+  Landmark, Languages, MessageCircle, Mic, Plus, ScanLine, ShieldCheck, Sprout, Square, Volume2, Wallet, X,
 } from 'lucide-react';
 import '@fontsource-variable/dm-sans';
 import '@fontsource-variable/noto-sans-devanagari';
@@ -10,6 +10,8 @@ import { sources, topics } from '../shared/guides.js';
 import { hasLanguage, languages } from '../shared/languages.js';
 import { copy } from './copy.js';
 import { useVoice } from './useVoice.js';
+import { BankDialog, bankLabel } from './BankDialog.jsx';
+import { Glass } from './ToolDialog.jsx';
 import './style.css';
 
 const topicIcons = { account: Landmark, upi: ScanLine, schemes: Sprout, safety: ShieldCheck };
@@ -21,18 +23,6 @@ function initialLanguage() {
   } catch { /* Language selection still works without storage. */ }
   const primary = navigator.language.split('-')[0];
   return hasLanguage(primary) ? primary : 'en';
-}
-
-function Glass({ as: Tag = 'div', className = '', ...props }) {
-  function light(event) {
-    if (event.pointerType === 'touch') return;
-    const panel = event.currentTarget;
-    const bounds = panel.getBoundingClientRect();
-    panel.style.setProperty('--light-x', `${event.clientX - bounds.left}px`);
-    panel.style.setProperty('--light-y', `${event.clientY - bounds.top}px`);
-  }
-
-  return <Tag className={`glass ${className}`} onPointerMove={light} {...props} />;
 }
 
 function VoiceMark({ className = '' }) {
@@ -65,13 +55,18 @@ function Help({ dialogRef, t }) {
   );
 }
 
-function Message({ message, t, onListen, playing, loading, micBusy }) {
+function Message({ message, t, onListen, playing, loading, micBusy, onTool }) {
   const assistant = message.role === 'assistant';
   return (
     <article className={`turn ${assistant ? 'assistant-turn' : 'user-turn'}`} lang={languages[message.language].locale}>
       {assistant && <VoiceMark className="turn-mark" />}
       <div className="turn-body">
         <div className="bubble">{message.content}</div>
+        {message.action?.type === 'bank' && (
+          <button type="button" className="message-tool" onClick={() => onTool(message.action)} disabled={micBusy}>
+            <Wallet size={17} aria-hidden="true" /> {bankLabel(message.language)} <ArrowRight size={16} aria-hidden="true" />
+          </button>
+        )}
         {assistant && (
           <button type="button" className="listen" disabled={micBusy} onClick={onListen}>
             {playing || loading ? <Square size={14} aria-hidden="true" /> : <Volume2 size={16} aria-hidden="true" />}
@@ -99,6 +94,7 @@ function App() {
   const [draft, setDraft] = useState('');
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(null);
+  const [tool, setTool] = useState(null);
   const active = useRef(null);
   const dialog = useRef(null);
   const chatPanel = useRef(null);
@@ -156,9 +152,9 @@ function App() {
         }),
       });
       if (!result.ok) throw new Error('Chat unavailable');
-      const { text, sources } = await result.json();
+      const { text, sources, action } = await result.json();
       if (active.current === controller) {
-        setMessages(current => [...current, { role: 'assistant', content: text, language, sources }]);
+        setMessages(current => [...current, { role: 'assistant', content: text, language, sources, action }]);
       }
     } catch {
       if (active.current === controller) setFailed({ content: question, topic });
@@ -178,6 +174,11 @@ function App() {
     setPending(false);
     setFailed(null);
     voice.clear();
+  }
+
+  function openTool(action) {
+    voice.clear();
+    setTool(action);
   }
 
   return (
@@ -223,7 +224,7 @@ function App() {
           {messages.length ? (
             <div ref={conversation} className="conversation" role="log" aria-labelledby="chat-title" aria-relevant="additions">
               {messages.map((message, index) => (
-                <Message key={index} message={message} t={copy[message.language]} micBusy={micBusy}
+                <Message key={index} message={message} t={copy[message.language]} micBusy={micBusy} onTool={openTool}
                   onListen={() => voice.play(index, message.content, message.language)}
                   playing={voice.playback?.id === index && voice.playback.phase === 'playing'}
                   loading={voice.playback?.id === index && voice.playback.phase === 'loading'} />
@@ -288,6 +289,12 @@ function App() {
         <section className="topics" aria-labelledby="topics-title">
           <h2 id="topics-title">{t.explore}</h2>
           <div className="topic-list">
+            <Glass as="button" type="button" className="topic-card topic-bank" disabled={micBusy}
+              onClick={() => openTool({ type: 'bank', view: 'balance' })}>
+              <span className="topic-icon"><Wallet size={20} aria-hidden="true" /></span>
+              <span>{bankLabel(language)}</span>
+              <ArrowRight className="topic-arrow" size={16} aria-hidden="true" />
+            </Glass>
             {topics.map(topic => {
               const Icon = topicIcons[topic];
               return (
@@ -303,6 +310,7 @@ function App() {
         </section>
       </main>
       <Help dialogRef={dialog} t={t} />
+      {tool?.type === 'bank' && <BankDialog action={tool} language={language} onClose={() => setTool(null)} />}
     </div>
   );
 }

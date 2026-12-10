@@ -5,6 +5,8 @@ import { readWave, transcribe } from './speech.js';
 import { synthesize } from './voices.js';
 import { maxWaveBytes } from '../shared/audio.js';
 import { hasLanguage } from '../shared/languages.js';
+import { createBank, mountBank } from './bank.js';
+import { openDatabase } from './database.js';
 
 const app = express();
 app.disable('x-powered-by');
@@ -14,6 +16,8 @@ app.use('/api', (_request, response, next) => {
 });
 
 app.get('/api/health', (_request, response) => response.json({ ok: true }));
+const db = openDatabase();
+mountBank(app, createBank(db), express.json({ limit: '8kb' }));
 
 app.post('/api/chat', express.json({ limit: '80kb' }), async (request, response) => {
   const chat = readChat(request.body);

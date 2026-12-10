@@ -47,6 +47,11 @@ export const guides = {
 };
 
 export const notices = {
+  demo: {
+    en: 'You can check a sample balance or practise making payments in the demo bank. It uses pretend money. For your own account, use your bank’s official app or branch.',
+    hi: 'डेमो बैंक में नमूना बैलेंस देखें या भुगतान का अभ्यास करें। इसमें काल्पनिक पैसे हैं। अपने खाते के लिए बैंक का आधिकारिक ऐप इस्तेमाल करें या शाखा जाएँ।',
+    mr: 'डेमो बँकेत नमुना शिल्लक पाहा किंवा पेमेंटचा सराव करा. यात काल्पनिक पैसे आहेत. स्वतःच्या खात्यासाठी बँकेचे अधिकृत अ‍ॅप वापरा किंवा शाखेत जा.',
+  },
   liveLinks: {
     en: 'I found these recent reports. For the exact rate, fee, or rule, check the official provider before making a decision.',
     hi: 'मुझे ये हाल की खबरें मिलीं। सही दर, शुल्क या नियम के लिए फैसला लेने से पहले आधिकारिक स्रोत देखें।',

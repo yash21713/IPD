@@ -2,6 +2,7 @@ import { guides, notices, references } from '../shared/guides.js';
 import { hasLanguage } from '../shared/languages.js';
 import { generateReply } from './ollama.js';
 import { getResearch, researchIntent } from './research.js';
+import { bankAction } from './actions.js';
 
 const accountAction = /\b(?:my|mera|meri|majha)\s+(?:bank\s+)?(?:account balance|balance|transactions?|mini[ -]?statement)\b|^(?:please\s+)?(?:check|show|tell me)\s+(?:me\s+)?(?:my\s+)?(?:account\s+)?balance\b|^(?:please\s+)?(?:send|transfer|pay)\s+(?:₹|rs\.?\s*|inr\s*|money\b|\d)|(?:मेरा|मेरी|माझ्या|माझे|माझा).*(?:बैलेंस|बॅलन्स|शिल्लक|लेनदेन|व्यवहार)|(?:रुपये|रुपए|₹)\s*(?:पाठव|भेज)/iu;
 
@@ -25,8 +26,9 @@ export function readChat(body) {
 
 export function prepareChat({ messages, language, topic }) {
   const question = messages.at(-1).content;
-  if (accountAction.test(question)) {
-    return { handoff: { text: notices.private[language], sources: [], mode: 'guide' } };
+  const action = bankAction(question, accountAction.test(question));
+  if (action) {
+    return { handoff: { text: notices.demo[language] ?? notices.demo.en, sources: [], mode: 'guide', action } };
   }
   const matched = (text) => Object.keys(guides).filter(id => guides[id].keywords.test(text));
   const matches = [...new Set([topic, ...matched(question)].filter(Boolean))];

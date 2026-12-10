@@ -157,6 +157,7 @@ svg { flex: none; vertical-align: middle; stroke-width: 1.85; }
 .topic-card:disabled { opacity: .65; }
 .topic-icon, .chat-icon { display: inline-grid; flex: none; place-items: center; border-radius: 10px; width: 38px; height: 38px; }
 .topic-account .topic-icon { color: #2b694c; background: #e0efde; }
+.topic-bank .topic-icon { color: #245c48; background: #d9eadc; }
 .topic-upi .topic-icon { color: #315875; background: #e1edf4; }
 .topic-schemes .topic-icon { color: #4d672f; background: #e9efdc; }
 .topic-safety .topic-icon { color: #8a5724; background: #f5ebd8; }
@@ -361,6 +362,44 @@ dialog::backdrop { background: #112d2559; backdrop-filter: blur(3px); }
 .help-urgent { margin-top: 18px; padding: 13px; background: #f0ebd9; border-radius: 12px; }
 .help-links { display: flex; flex-wrap: wrap; gap: 3px 14px; margin-top: 3px; }
 .help-links a { min-height: 38px; display: inline-flex; align-items: center; gap: 3px; font-weight: 700; }
+
+.tool-dialog { width: min(590px, calc(100% - 28px)); }
+.tool-panel { border-radius: 22px; padding: clamp(16px, 4vw, 26px); background: #f6fbf4; }
+.tool-note { color: var(--muted); line-height: 1.5; }
+.tool-note:empty { display: none; }
+.tool-error { padding: 10px 12px; margin-block: 12px; border-radius: 10px; background: #f7e7dc; color: #713520; }
+.tool-subheading { margin-block: 19px 7px; font-size: 1rem; }
+.balance-display { display: grid; gap: 3px; padding: 16px; margin-block: 14px; border-radius: 14px; background: #e4f0e2; }
+.balance-display strong { font-size: clamp(26px, 6vw, 37px); font-variant-numeric: tabular-nums; line-height: 1.12; }
+.balance-display small, .ledger-list small { color: var(--muted); }
+.tool-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block: 12px 5px; }
+.tool-primary, .tool-secondary, .message-tool {
+  min-height: 44px; padding: 8px 12px; display: inline-flex; align-items: center; gap: 6px;
+  justify-content: center; border-radius: 10px; border: 1px solid #baccbe; font-weight: 700;
+}
+.tool-primary { color: #fff; background: #245944; border-color: #245944; }
+.tool-primary:hover:enabled { background: #174332; }
+.tool-secondary, .message-tool { color: #245944; background: #fafff8; }
+.tool-secondary:hover:enabled, .message-tool:hover:enabled { background: #e8f4e7; }
+.tool-primary:disabled, .tool-secondary:disabled { opacity: .6; }
+.message-tool { margin: 7px 4px 0 0; background: #e6f2e5; }
+.tool-form { margin-top: 13px; display: grid; gap: 12px; }
+.tool-form label { display: grid; gap: 5px; font-weight: 700; }
+.tool-form input, .tool-form select, .tool-form textarea {
+  min-width: 0; min-height: 44px; width: 100%; padding: 8px 10px; margin: 0; color: inherit;
+  border: 1px solid #b9cfc0; border-radius: 9px; background: white; font: inherit; font-weight: 500;
+}
+.tool-form .tool-actions { margin-top: 0; }
+.ledger-list { list-style: none; padding: 0; margin-block: 0; }
+.ledger-list li, .payment-details div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 10px 0; border-bottom: 1px solid #dfe8dc; }
+.ledger-list small { display: block; }
+.ledger-list .credit { color: #276844; }
+.ledger-list strong { flex: none; font-variant-numeric: tabular-nums; }
+.payment-details { margin-block: 8px; }
+.payment-details dd { font-weight: 760; margin: 0; }
+.demo-code { display: grid; gap: 3px; background: #e7f1e2; padding: 10px 13px; border-radius: 10px; }
+.demo-code strong { font-size: 1.5rem; letter-spacing: 0.16em; font-variant-numeric: tabular-nums; }
+.receipt { display: grid; justify-items: start; gap: 10px; margin-top: 14px; padding: 15px; border-radius: 12px; background: #e7f1e2; }
 
 @media (max-width: 1000px) {
   .layout { width: calc(100% - 46px); }

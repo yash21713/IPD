@@ -4,7 +4,7 @@ JanSathi is a voice-enabled banking guide for underbanked communities in India. 
 
 ## Run locally
 
-Use Node.js 22.12 or newer. Install and launch [Ollama](https://ollama.com/download) for open-ended questions and conversational follow-ups.
+Use Node.js 22.13 or newer. Install and launch [Ollama](https://ollama.com/download) for open-ended questions and conversational follow-ups.
 
 ```sh
 npm ci
@@ -27,3 +27,7 @@ Keep the API running on port 4173 and run `npm run dev` in a second terminal for
 Speech recognition runs on the application host with [Whisper](https://github.com/ggml-org/whisper.cpp). Playback uses [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) for English and Hindi and [Bol TTS](https://huggingface.co/shreyask/bol-tts-marathi-onnx) for Marathi. No API key is required. The app keeps the chat in the open tab and deletes temporary microphone files after transcription.
 
 The guided topics continue to work when Ollama is unavailable. JanSathi checks live gold, policy and deposit rates against their publishers' pages. Other current questions use recent results from selected publishers, or Brave Search or Firecrawl when configured in `.env`. When a current figure cannot be confirmed, the app offers links to check.
+
+## Demo bank
+
+Every browser gets a sample savings account with ₹25,000 in pretend money. Review the payee and exact amount, then enter the six-digit demo code shown in the app to post a transfer or bill payment. The optional spoken confirmation is a practice step. The code is displayed in the app for demonstration, and JanSathi never asks for a real PIN or OTP. The local SQLite ledger lives at `.runtime/jansathi.sqlite` by default.
