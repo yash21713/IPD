@@ -63,7 +63,7 @@ ${web.length ? JSON.stringify(web.map(({ id, title, excerpt }) => ({ id, title, 
     const { answer, sourceIds: cited } = JSON.parse(result.message.content);
     if (typeof answer !== 'string' || !answer.trim() || answer.length > 1800 ||
         /(?:https?:\/\/|<think>)/i.test(answer) || answer.trim() === messages.at(-1).content) return null;
-    if (language !== 'en' && !/\p{Script=Devanagari}/u.test(answer)) return null;
+    if (languages[language].script && !languages[language].script.test(answer)) return null;
     const allowed = Array.isArray(cited)
       ? [...new Set(cited.filter(id => sourceIds.has(id) || webSources.has(id) || localSources.has(id)))] : [];
     const liveCitations = allowed.filter(id => webSources.has(id)).map(id => webSources.get(id));

@@ -1,37 +1,14 @@
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { createReadStream, createWriteStream, existsSync } from 'node:fs';
-import { mkdir, rename, rm } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
+import { download } from './model-download.js';
 
 const directory = fileURLToPath(new URL('../.runtime/whisper/', import.meta.url));
 const model = join(directory, 'ggml-small.bin');
 const modelHash = '1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b';
 const archiveHash = 'd824b1e37599f882b396e73f1ee0bfd5d0529f700314c48311dcbd00b803321d';
-
-async function matchesHash(path, expected) {
-  if (!existsSync(path)) return false;
-  const hash = createHash('sha256');
-  for await (const chunk of createReadStream(path)) hash.update(chunk);
-  return hash.digest('hex') === expected;
-}
-
-async function download(url, path, hash) {
-  if (await matchesHash(path, hash)) return;
-  const partial = path + '.part';
-  console.log(`Downloading ${url}`);
-  try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(240_000) });
-    if (!response.ok || !response.body) throw new Error(`Download returned HTTP ${response.status}`);
-    await pipeline(response.body, createWriteStream(partial));
-    if (!await matchesHash(partial, hash)) throw new Error('Download checksum did not match');
-    await rename(partial, path);
-  } finally {
-    await rm(partial, { force: true });
-  }
-}
 
 await mkdir(directory, { recursive: true });
 if (process.platform === 'win32' && process.arch === 'x64') {

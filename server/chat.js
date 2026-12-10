@@ -46,11 +46,11 @@ export function prepareChat({ messages, language, topic }) {
   const matches = [...new Set([topic, ...matched(question)].filter(Boolean))];
   const context = [...new Set([...matches, ...matched(messages.at(-3)?.content ?? '')])].slice(0, 3);
   const guide = matches.map(id => guides[id])[0];
-  const fallback = guide ? { text: guide[language], sources: references(guide.sources), mode: 'guide' } : null;
+  const fallback = guide ? { text: guide[language] ?? guide.en, sources: references(guide.sources), mode: 'guide' } : null;
   return {
     context,
     fallback,
-    handoff: topic ? fallback : null,
+    handoff: topic && guide[language] ? fallback : null,
     research: researchIntent(question, messages.at(-3)?.content),
   };
 }

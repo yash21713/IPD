@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { languages } from '../shared/languages.js';
 import { maxWaveBytes, voiceSampleRate, waveHeaderSize } from '../shared/audio.js';
+import { hasIndicModel, recognizeIndic } from './indic-asr.js';
 
 const execute = promisify(execFile);
 const whisperDir = fileURLToPath(new URL('../.runtime/whisper/', import.meta.url));
@@ -34,18 +35,25 @@ export function readWave(wave) {
 }
 
 export async function transcribe(audio, language, signal) {
-  if (!existsSync(whisperModel)) return { error: 'speechUnavailable', status: 503 };
+  const indic = hasIndicModel(language);
+  if (!indic && (!languages[language].whisper || !existsSync(whisperModel))) {
+    return { error: 'speechUnavailable', status: 503 };
+  }
   if (activeTranscriptions >= 2) return { error: 'speechBusy', status: 503 };
   activeTranscriptions += 1;
   let directory;
   try {
-    directory = await mkdtemp(join(tmpdir(), 'jansathi-'));
-    const wav = join(directory, 'question.wav');
-    await writeFile(wav, audio, { signal });
-    const { stdout } = await execute(whisperBin, [
-      '-m', whisperModel, '-f', wav, '-l', languages[language].whisper,
-      '-t', threads, '-np', '-nt', '-ng',
-    ], { signal, timeout: 30_000, windowsHide: true, maxBuffer: 64 * 1024 });
+    let stdout;
+    if (indic) {
+      stdout = await recognizeIndic(audio, language);
+    } else {
+      directory = await mkdtemp(join(tmpdir(), 'jansathi-'));
+      const wav = join(directory, 'question.wav');
+      await writeFile(wav, audio, { signal });
+      ({ stdout } = await execute(whisperBin, [
+        '-m', whisperModel, '-f', wav, '-l', languages[language].whisper, '-t', threads, '-np', '-nt', '-ng',
+      ], { signal, timeout: 30_000, windowsHide: true, maxBuffer: 64 * 1024 }));
+    }
     const text = stdout.trim().replace(/\s+/g, ' ').slice(0, 600);
     return text && /[\p{L}\p{N}]/u.test(text.replace(/\[[^\]]*\]|\([^)]*\)/g, ''))
       ? { text }

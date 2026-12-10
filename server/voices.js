@@ -4,6 +4,8 @@ import { unzipSync } from 'fflate';
 import ESpeakNg from 'espeak-ng';
 import { InferenceSession, Tensor } from 'onnxruntime-node';
 import { pcmWave } from '../shared/audio.js';
+import { languages } from '../shared/languages.js';
+import { regionalSpeech } from './regional-voice.js';
 
 const voiceFiles = {
   en: { model: 'kokoro', style: 'bf_emma.bin', phonemizer: 'en-gb', speed: 0.94 },
@@ -82,6 +84,8 @@ export async function synthesize(text, language, signal) {
   if (jobs >= 2) return null;
   jobs++;
   try {
+    if (languages[language]?.script && !languages[language].script.test(text)) language = 'en';
+    if (!voiceFiles[language]) return await regionalSpeech(text, language, signal);
     const voice = voiceFiles[language];
     const [{ session, vocab }, style] = await Promise.all([loadModel(voice.model), loadStyle(voice)]);
     const parts = [];

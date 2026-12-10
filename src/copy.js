@@ -1,3 +1,5 @@
+import { regionalCopy } from './regional-copy.js';
+
 export const copy = {
   en: {
     tagline: 'Your voice banking guide',
@@ -150,3 +152,8 @@ export const copy = {
     },
   },
 };
+
+for (const [language, { topics, ...labels }] of Object.entries(regionalCopy)) {
+  const topic = Object.fromEntries(Object.keys(copy.en.topic).map((id, index) => [id, [topics[index], topics[index]]]));
+  copy[language] = { ...copy.en, ...labels, topic };
+}

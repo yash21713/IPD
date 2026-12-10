@@ -1,3 +1,5 @@
+import { regionalGuides } from './regional-guides.js';
+
 export const sources = {
   janDhan: { title: 'PM Jan Dhan Yojana', url: 'https://pmjdy.gov.in/scheme' },
   upi: { title: 'NPCI · UPI help', url: 'https://www.npci.org.in/what-we-do/upi/faqs' },
@@ -45,6 +47,10 @@ export const guides = {
     mr: 'तुमचा ओटीपी, पिन आणि पासवर्ड कोणालाही सांगू नका. पैसे गेले असतील किंवा तुम्ही न केलेले पेमेंट दिसले, तर बँकेच्या अधिकृत क्रमांकावर संपर्क करा आणि लगेच 1930 वर फोन करा. सायबर गुन्हे पोर्टलवरही तक्रार करू शकता.',
   },
 };
+
+for (const [language, answers] of Object.entries(regionalGuides)) {
+  for (const [topic, answer] of Object.entries(answers)) guides[topic][language] = answer;
+}
 
 export const notices = {
   support: {
