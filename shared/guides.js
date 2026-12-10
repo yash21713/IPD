@@ -47,6 +47,11 @@ export const guides = {
 };
 
 export const notices = {
+  projection: {
+    en: 'I opened the savings calculator with the details from your question. Change the time or amounts to see how the estimate changes.',
+    hi: 'मैंने आपके सवाल की जानकारी बचत कैलकुलेटर में भर दी है। अनुमान कैसे बदलता है, यह देखने के लिए समय या रकम बदलें।',
+    mr: 'तुमच्या प्रश्नातील माहिती बचत गणकात भरली आहे. अंदाज कसा बदलतो ते पाहण्यासाठी कालावधी किंवा रक्कम बदला.',
+  },
   demo: {
     en: 'You can check a sample balance or practise making payments in the demo bank. It uses pretend money. For your own account, use your bank’s official app or branch.',
     hi: 'डेमो बैंक में नमूना बैलेंस देखें या भुगतान का अभ्यास करें। इसमें काल्पनिक पैसे हैं। अपने खाते के लिए बैंक का आधिकारिक ऐप इस्तेमाल करें या शाखा जाएँ।',

@@ -31,3 +31,5 @@ The guided topics continue to work when Ollama is unavailable. JanSathi checks l
 ## Demo bank
 
 Every browser gets a sample savings account with ₹25,000 in pretend money. Review the payee and exact amount, then enter the six-digit demo code shown in the app to post a transfer or bill payment. The optional spoken confirmation is a practice step. The code is displayed in the app for demonstration, and JanSathi never asks for a real PIN or OTP. The local SQLite ledger lives at `.runtime/jansathi.sqlite` by default.
+
+Ask “How will ₹10,000 grow in an FD at 6%?” to open a prefilled projection. Tap a bar to see the estimated balance at that point. The calculator also accepts a demo balance or your own starting amount and can show the effect of adding money monthly. Projections stay in the tab.

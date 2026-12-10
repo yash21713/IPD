@@ -2,7 +2,7 @@ import { guides, notices, references } from '../shared/guides.js';
 import { hasLanguage } from '../shared/languages.js';
 import { generateReply } from './ollama.js';
 import { getResearch, researchIntent } from './research.js';
-import { bankAction } from './actions.js';
+import { bankAction, growthAction } from './actions.js';
 
 const accountAction = /\b(?:my|mera|meri|majha)\s+(?:bank\s+)?(?:account balance|balance|transactions?|mini[ -]?statement)\b|^(?:please\s+)?(?:check|show|tell me)\s+(?:me\s+)?(?:my\s+)?(?:account\s+)?balance\b|^(?:please\s+)?(?:send|transfer|pay)\s+(?:₹|rs\.?\s*|inr\s*|money\b|\d)|(?:मेरा|मेरी|माझ्या|माझे|माझा).*(?:बैलेंस|बॅलन्स|शिल्लक|लेनदेन|व्यवहार)|(?:रुपये|रुपए|₹)\s*(?:पाठव|भेज)/iu;
 
@@ -26,6 +26,10 @@ export function readChat(body) {
 
 export function prepareChat({ messages, language, topic }) {
   const question = messages.at(-1).content;
+  const projection = !topic && growthAction(question, messages.at(-3)?.content);
+  if (projection) {
+    return { handoff: { text: notices.projection[language] ?? notices.projection.en, sources: [], mode: 'tool', action: projection } };
+  }
   const action = bankAction(question, accountAction.test(question));
   if (action) {
     return { handoff: { text: notices.demo[language] ?? notices.demo.en, sources: [], mode: 'guide', action } };

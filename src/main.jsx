@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
-  ArrowRight, ArrowUp, ArrowUpRight, AudioLines, ChevronDown, CircleHelp,
+  ArrowRight, ArrowUp, ArrowUpRight, AudioLines, ChartNoAxesCombined, ChevronDown, CircleHelp,
   Landmark, Languages, MessageCircle, Mic, Plus, ScanLine, ShieldCheck, Sprout, Square, Volume2, Wallet, X,
 } from 'lucide-react';
 import '@fontsource-variable/dm-sans';
@@ -11,6 +11,7 @@ import { hasLanguage, languages } from '../shared/languages.js';
 import { copy } from './copy.js';
 import { useVoice } from './useVoice.js';
 import { BankDialog, bankLabel } from './BankDialog.jsx';
+import { GrowthDialog, growthLabel } from './GrowthDialog.jsx';
 import { Glass } from './ToolDialog.jsx';
 import './style.css';
 
@@ -62,9 +63,11 @@ function Message({ message, t, onListen, playing, loading, micBusy, onTool }) {
       {assistant && <VoiceMark className="turn-mark" />}
       <div className="turn-body">
         <div className="bubble">{message.content}</div>
-        {message.action?.type === 'bank' && (
+        {['bank', 'growth'].includes(message.action?.type) && (
           <button type="button" className="message-tool" onClick={() => onTool(message.action)} disabled={micBusy}>
-            <Wallet size={17} aria-hidden="true" /> {bankLabel(message.language)} <ArrowRight size={16} aria-hidden="true" />
+            {message.action.type === 'bank' ? <Wallet size={17} aria-hidden="true" /> : <ChartNoAxesCombined size={17} aria-hidden="true" />}
+            {message.action.type === 'bank' ? bankLabel(message.language) : growthLabel(message.language)}
+            <ArrowRight size={16} aria-hidden="true" />
           </button>
         )}
         {assistant && (
@@ -155,6 +158,7 @@ function App() {
       const { text, sources, action } = await result.json();
       if (active.current === controller) {
         setMessages(current => [...current, { role: 'assistant', content: text, language, sources, action }]);
+        if (action?.type === 'growth') openTool(action);
       }
     } catch {
       if (active.current === controller) setFailed({ content: question, topic });
@@ -295,6 +299,12 @@ function App() {
               <span>{bankLabel(language)}</span>
               <ArrowRight className="topic-arrow" size={16} aria-hidden="true" />
             </Glass>
+            <Glass as="button" type="button" className="topic-card topic-growth" disabled={micBusy}
+              onClick={() => openTool({ type: 'growth' })}>
+              <span className="topic-icon"><ChartNoAxesCombined size={20} aria-hidden="true" /></span>
+              <span>{growthLabel(language)}</span>
+              <ArrowRight className="topic-arrow" size={16} aria-hidden="true" />
+            </Glass>
             {topics.map(topic => {
               const Icon = topicIcons[topic];
               return (
@@ -310,7 +320,9 @@ function App() {
         </section>
       </main>
       <Help dialogRef={dialog} t={t} />
-      {tool?.type === 'bank' && <BankDialog action={tool} language={language} onClose={() => setTool(null)} />}
+      {tool?.type === 'bank' && <BankDialog action={tool} language={language} onClose={() => setTool(null)}
+        onGrowth={balance => openTool({ type: 'growth', principal: String(balance / 100) })} growthLabel={growthLabel(language)} />}
+      {tool?.type === 'growth' && <GrowthDialog action={tool} language={language} onClose={() => setTool(null)} />}
     </div>
   );
 }

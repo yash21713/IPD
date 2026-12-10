@@ -61,7 +61,7 @@ async function bankRequest(path, body) {
   return result;
 }
 
-export function BankDialog({ action, language, onClose }) {
+export function BankDialog({ action, language, onClose, onGrowth, growthLabel }) {
   const t = strings[language] ?? strings.en;
   const interfaceCopy = copy[language];
   const [bank, setBank] = useState(null);
@@ -134,6 +134,7 @@ export function BankDialog({ action, language, onClose }) {
             <button type="button" className="tool-primary" onClick={() => start('transfer')}>{t.send}</button>
             <button type="button" className="tool-secondary" onClick={() => start('bill')}>{t.bill}</button>
           </div>
+          <button className="tool-text" type="button" onClick={() => onGrowth(bank.balance)}>{growthLabel}</button>
           <h3 className="tool-subheading">{t.activity}</h3>
           <ul className="ledger-list">
             {bank.entries.map(entry => (
