@@ -4,7 +4,7 @@ export const sources = {
   safety: { title: 'RBI · Safe digital banking', url: 'https://www.rbi.org.in/scripts/FS_PressRelease.aspx?prid=53185' },
   fraud: { title: 'National Cyber Crime Reporting Portal', url: 'https://www.cybercrime.gov.in/' },
   schemes: { title: 'Government of India · myScheme', url: 'https://www.myscheme.gov.in/' },
-  kyc: { title: 'RBI · KYC guidance', url: 'https://www.rbi.org.in/Scripts/FAQView.aspx?Id=144' },
+  kyc: { title: 'RBI · KYC guidance', url: 'https://rbi.org.in/commonman/English/Scripts/FAQs.aspx?Id=3782' },
   rbi: { title: 'Reserve Bank of India', url: 'https://www.rbi.org.in/' },
   complaint: { title: 'RBI · Complaint Management System', url: 'https://cms.rbi.org.in/' },
 };
@@ -15,7 +15,7 @@ export const guides = {
   account: {
     sources: ['janDhan', 'kyc'],
     keywords: /\b(savings account|bank account|jan[ -]?dhan|pmjdy|kyc|zero[ -]?balance)\b|जन\s*धन|जनधन|बचत खात|बैंक खात|बँक खात|केवाईसी|केवायसी/iu,
-    facts: 'PMJDY provides a basic savings account to people without another bank account, through a branch or Bank Mitra. It has no minimum balance requirement. A bank or Bank Mitra can explain the documents accepted for their branch or outlet. Avoid universal lists of documents.',
+    facts: 'PMJDY provides a basic savings account to people without another bank account, through a branch or Bank Mitra. It has no minimum balance requirement (janDhan). KYC is a bank identity and address check. A bank or Bank Mitra can explain the documents accepted for the specific situation (kyc). Avoid universal lists of documents.',
     en: 'If you do not have a bank account, ask a bank branch or Bank Mitra about a Jan Dhan account. It is a basic savings account with no minimum balance. Ask which documents you can bring before you travel.',
     hi: 'अगर आपका बैंक खाता नहीं है, तो बैंक शाखा या बैंक मित्र से जन धन खाते के बारे में पूछें। इस बचत खाते में न्यूनतम रकम रखना ज़रूरी नहीं है। जाने से पहले पूछ लें कि कौन से कागज़ ले जाने हैं।',
     mr: 'तुमचे बँक खाते नसेल, तर बँक शाखेत किंवा बँक मित्राकडे जन धन खात्याबद्दल विचारा. या बचत खात्यात किमान रक्कम ठेवावी लागत नाही. जाण्याआधी कोणती कागदपत्रे लागतील ते विचारा.',

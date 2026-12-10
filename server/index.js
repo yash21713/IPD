@@ -1,6 +1,10 @@
 import express from 'express';
 import { fileURLToPath } from 'node:url';
 import { answerChat, readChat } from './chat.js';
+import { readWave, transcribe } from './speech.js';
+import { synthesize } from './voices.js';
+import { maxWaveBytes } from '../shared/audio.js';
+import { hasLanguage } from '../shared/languages.js';
 
 const app = express();
 app.disable('x-powered-by');
@@ -14,8 +18,36 @@ app.get('/api/health', (_request, response) => response.json({ ok: true }));
 app.post('/api/chat', express.json({ limit: '80kb' }), async (request, response) => {
   const chat = readChat(request.body);
   if (!chat) return response.status(400).json({ error: 'invalidChat' });
-  const answer = await answerChat(chat);
+  const controller = new AbortController();
+  response.on('close', () => controller.abort());
+  const answer = await answerChat(chat, controller.signal);
+  if (controller.signal.aborted) return;
   return answer ? response.json(answer) : response.status(503).json({ error: 'unavailable' });
+});
+
+app.post('/api/transcribe', express.raw({ type: 'audio/wav', limit: maxWaveBytes, inflate: false }), async (request, response) => {
+  const { language } = request.query;
+  if (!hasLanguage(language)) return response.status(400).json({ error: 'invalidLanguage' });
+  const issue = readWave(request.body);
+  if (issue) return response.status(issue === 'noSpeech' ? 422 : 400).json({ error: issue });
+
+  const controller = new AbortController();
+  response.on('close', () => controller.abort());
+  const { text, error, status } = await transcribe(request.body, language, controller.signal);
+  if (controller.signal.aborted) return;
+  return status ? response.status(status).json({ error }) : response.json({ text });
+});
+
+app.post('/api/speak', express.json({ limit: '16kb' }), async (request, response) => {
+  const { text, language } = request.body ?? {};
+  if (!hasLanguage(language) || typeof text !== 'string' || !text.trim() || text.length > 1800 || text.includes('\0')) {
+    return response.status(400).json({ error: 'invalidSpeech' });
+  }
+  const controller = new AbortController();
+  response.on('close', () => controller.abort());
+  const audio = await synthesize(text.trim(), language, controller.signal);
+  if (controller.signal.aborted) return;
+  return audio ? response.type('audio/wav').send(audio) : response.status(503).json({ error: 'audioUnavailable' });
 });
 
 app.use(express.static(fileURLToPath(new URL('../dist', import.meta.url))));

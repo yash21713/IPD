@@ -1,7 +1,7 @@
 export const languages = {
-  en: { name: 'English', modelName: 'Indian English', locale: 'en-IN', voice: 'en', whisper: 'en' },
-  hi: { name: 'हिन्दी', modelName: 'Hindi in Devanagari', locale: 'hi-IN', voice: 'hi', whisper: 'hi' },
-  mr: { name: 'मराठी', modelName: 'Marathi in Devanagari', locale: 'mr-IN', voice: 'mr', whisper: 'mr' },
+  en: { name: 'English', modelName: 'Indian English', locale: 'en-IN', whisper: 'en' },
+  hi: { name: 'हिन्दी', modelName: 'Hindi in Devanagari', locale: 'hi-IN', whisper: 'hi' },
+  mr: { name: 'मराठी', modelName: 'Marathi in Devanagari', locale: 'mr-IN', whisper: 'mr' },
 };
 
 export function hasLanguage(value) {

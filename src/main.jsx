@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   ArrowRight, ArrowUp, ArrowUpRight, AudioLines, ChevronDown, CircleHelp,
-  Landmark, Languages, MessageCircle, Plus, ScanLine, ShieldCheck, Sprout, X,
+  Landmark, Languages, MessageCircle, Mic, Plus, ScanLine, ShieldCheck, Sprout, Square, Volume2, X,
 } from 'lucide-react';
 import '@fontsource-variable/dm-sans';
 import '@fontsource-variable/noto-sans-devanagari';
 import { sources, topics } from '../shared/guides.js';
 import { hasLanguage, languages } from '../shared/languages.js';
 import { copy } from './copy.js';
+import { useVoice } from './useVoice.js';
 import './style.css';
 
 const topicIcons = { account: Landmark, upi: ScanLine, schemes: Sprout, safety: ShieldCheck };
@@ -64,15 +65,22 @@ function Help({ dialogRef, t }) {
   );
 }
 
-function Message({ message, t }) {
+function Message({ message, t, onListen, playing, loading, micBusy }) {
   const assistant = message.role === 'assistant';
   return (
     <article className={`turn ${assistant ? 'assistant-turn' : 'user-turn'}`} lang={languages[message.language].locale}>
       {assistant && <VoiceMark className="turn-mark" />}
       <div className="turn-body">
         <div className="bubble">{message.content}</div>
+        {assistant && (
+          <button type="button" className="listen" disabled={micBusy} onClick={onListen}>
+            {playing || loading ? <Square size={14} aria-hidden="true" /> : <Volume2 size={16} aria-hidden="true" />}
+            {playing || loading ? t.stopAudio : t.listen}
+            {loading && <span className="sr-only"> {t.loadingAudio}</span>}
+          </button>
+        )}
         {!!message.sources?.length && (
-          <div className="source-list" aria-label={t.sources}>
+          <div className="source-list" role="group" aria-label={t.sources}>
             {message.sources.map(source => (
               <a key={source.url} href={source.url} target="_blank" rel="noreferrer" lang="en">
                 {source.title}<ArrowUpRight size={13} />
@@ -93,9 +101,23 @@ function App() {
   const [failed, setFailed] = useState(null);
   const active = useRef(null);
   const dialog = useRef(null);
-  const input = useRef(null);
-  const bottom = useRef(null);
+  const chatPanel = useRef(null);
+  const conversation = useRef(null);
+  const audioFile = useRef(null);
   const t = copy[language];
+  const voice = useVoice(text => {
+    setDraft(current => [current.trim(), text].filter(Boolean).join(' ').slice(0, 600));
+  });
+  const micBusy = Boolean(voice.capture);
+  const recording = voice.capture === 'recording';
+  const micLabel = recording ? t.stopMic : t.mic;
+  const MicIcon = recording ? Square : Mic;
+  const voiceStatus = { starting: 'micStarting', recording: 'recording', transcribing: 'transcribing' };
+  const micNotice = voiceStatus[voice.capture] ?? voice.notice;
+  const showAudioFile = window.AudioContext && (
+    (micNotice?.startsWith('mic') && micNotice !== 'micStarting') ||
+    ['invalidAudioFile', 'speechFailed'].includes(micNotice)
+  );
 
   useEffect(() => {
     document.documentElement.lang = languages[language].locale;
@@ -103,17 +125,23 @@ function App() {
   }, [language]);
 
   useEffect(() => {
-    if (messages.length) bottom.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    const log = conversation.current;
+    if (log) log.scrollTop = log.scrollHeight;
   }, [messages, pending, failed]);
 
   async function send(content, topic) {
     const question = content.trim();
-    if (active.current || !question) return;
+    if (active.current || micBusy || !question) return;
+    voice.stopPlayback();
+    voice.setNotice(null);
     const controller = new AbortController();
     active.current = controller;
     const previous = failed ? messages.slice(0, -1) : messages;
     const turns = [...previous, { role: 'user', content: question, language }];
     setMessages(turns);
+    if (topic && window.matchMedia('(max-width: 740px)').matches) {
+      chatPanel.current.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
     if (!topic) setDraft('');
     setPending(true);
     setFailed(null);
@@ -149,6 +177,7 @@ function App() {
     setDraft('');
     setPending(false);
     setFailed(null);
+    voice.clear();
   }
 
   return (
@@ -162,7 +191,10 @@ function App() {
         <div className="header-actions">
           <Glass as="label" className="language-select">
             <Languages size={19} aria-hidden="true" />
-            <select aria-label={t.language} value={language} onChange={event => setLanguage(event.target.value)}>
+            <select aria-label={t.language} value={language} onChange={event => {
+              voice.clear();
+              setLanguage(event.target.value);
+            }}>
               {Object.entries(languages).map(([id, details]) => <option key={id} value={id} lang={details.locale}>{details.name}</option>)}
             </select>
             <ChevronDown size={15} aria-hidden="true" />
@@ -174,32 +206,14 @@ function App() {
       </header>
 
       <main className="workspace">
-        <aside className="sidebar">
-          <Glass as="section" className="intro-card" aria-labelledby="intro-title">
-            <div className="intro-content">
-              <h1 id="intro-title">{t.headline[0]}<br /><span>{t.headline[1]}</span></h1>
-              <p>{t.intro}</p>
-            </div>
-          </Glass>
-          <section className="topics" aria-labelledby="topics-title">
-            <h2 id="topics-title">{t.explore}</h2>
-            <div className="topic-list">
-              {topics.map((topic) => {
-                const Icon = topicIcons[topic];
-                return (
-                  <Glass as="button" type="button" className={`topic-card topic-${topic}`} key={topic}
-                    disabled={pending} onClick={() => send(t.topic[topic][1], topic)}>
-                    <span className="topic-icon"><Icon size={20} aria-hidden="true" /></span>
-                    <span>{t.topic[topic][0]}</span>
-                    <ArrowRight className="topic-arrow" size={16} aria-hidden="true" />
-                  </Glass>
-                );
-              })}
-            </div>
-          </section>
-        </aside>
+        <Glass as="section" className="intro-card" aria-labelledby="intro-title">
+          <div className="intro-content">
+            <h1 id="intro-title">{t.headline[0]}<br /><span>{t.headline[1]}</span></h1>
+            <p>{t.intro}</p>
+          </div>
+        </Glass>
 
-        <Glass as="section" className="chat" aria-labelledby="chat-title">
+        <Glass as="section" ref={chatPanel} className="chat" aria-labelledby="chat-title">
           <div className="chat-header">
             <span className="chat-icon"><MessageCircle size={20} aria-hidden="true" /></span>
             <h2 id="chat-title">{t.assistant}</h2>
@@ -207,8 +221,13 @@ function App() {
           </div>
 
           {messages.length ? (
-            <div className="conversation" role="log" aria-labelledby="chat-title" aria-relevant="additions">
-              {messages.map((message, index) => <Message key={index} message={message} t={copy[message.language]} />)}
+            <div ref={conversation} className="conversation" role="log" aria-labelledby="chat-title" aria-relevant="additions">
+              {messages.map((message, index) => (
+                <Message key={index} message={message} t={copy[message.language]} micBusy={micBusy}
+                  onListen={() => voice.play(index, message.content, message.language)}
+                  playing={voice.playback?.id === index && voice.playback.phase === 'playing'}
+                  loading={voice.playback?.id === index && voice.playback.phase === 'loading'} />
+              ))}
               {pending && <div className="waiting"><span className="waiting-dot" />{t.waiting}</div>}
               {failed && (
                 <div className="chat-error" role="alert">
@@ -216,33 +235,72 @@ function App() {
                   <button type="button" onClick={() => send(failed.content, failed.topic)}>{t.retry}</button>
                 </div>
               )}
-              <div ref={bottom} />
             </div>
           ) : (
             <div className="welcome">
               <VoiceMark className="welcome-mark" />
               <h3>{t.greeting}</h3>
               <p>{t.prompt}</p>
+              <button type="button" className={`voice-action ${recording ? 'is-recording' : ''}`}
+                onClick={() => voice.record(language)} disabled={micBusy && !recording}>
+                <MicIcon size={21} aria-hidden="true" />{micLabel}
+              </button>
             </div>
           )}
 
           <div className="chat-bottom">
+            <div className="voice-status" role="status">
+              {micNotice && <span>{t[micNotice]}</span>}
+            </div>
+            {showAudioFile && (
+              <div className="audio-file">
+                <button type="button" onClick={() => audioFile.current.click()}>{t.audioFile}</button>
+                <input ref={audioFile} type="file" accept="audio/*,.webm" hidden
+                  onChange={event => {
+                    voice.useAudioFile(event.target.files?.[0], language);
+                    event.target.value = '';
+                  }} />
+              </div>
+            )}
             <form className="composer" onSubmit={event => { event.preventDefault(); send(draft); }}>
-              <textarea ref={input} aria-label={t.placeholder} placeholder={t.placeholder} rows={1}
-                maxLength={600} value={draft} onChange={event => setDraft(event.target.value)}
+              {!!messages.length && (
+                <button type="button" className={`composer-mic ${recording ? 'is-recording' : ''}`}
+                  onClick={() => voice.record(language)} disabled={pending || (micBusy && !recording)}
+                  aria-label={micLabel} title={micLabel}>
+                  <MicIcon size={20} aria-hidden="true" />
+                </button>
+              )}
+              <textarea aria-label={t.placeholder} placeholder={t.placeholder} rows={1}
+                maxLength={600} value={draft} readOnly={micBusy} onChange={event => setDraft(event.target.value)}
                 onKeyDown={event => {
                   if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && event.keyCode !== 229) {
                     event.preventDefault();
                     event.currentTarget.form.requestSubmit();
                   }
                 }} />
-              <button className="send" type="submit" disabled={!draft.trim() || pending} aria-label={t.send} title={t.send}>
+              <button className="send" type="submit" disabled={!draft.trim() || pending || micBusy} aria-label={t.send} title={t.send}>
                 <ArrowUp size={22} aria-hidden="true" />
               </button>
             </form>
             <p className="safety"><ShieldCheck size={16} aria-hidden="true" />{t.safety}</p>
           </div>
         </Glass>
+        <section className="topics" aria-labelledby="topics-title">
+          <h2 id="topics-title">{t.explore}</h2>
+          <div className="topic-list">
+            {topics.map(topic => {
+              const Icon = topicIcons[topic];
+              return (
+                <Glass as="button" type="button" className={`topic-card topic-${topic}`} key={topic}
+                  disabled={pending || micBusy} onClick={() => send(t.topic[topic][1], topic)}>
+                  <span className="topic-icon"><Icon size={20} aria-hidden="true" /></span>
+                  <span>{t.topic[topic][0]}</span>
+                  <ArrowRight className="topic-arrow" size={16} aria-hidden="true" />
+                </Glass>
+              );
+            })}
+          </div>
+        </section>
       </main>
       <Help dialogRef={dialog} t={t} />
     </div>

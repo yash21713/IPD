@@ -1,5 +1,6 @@
 import { guides, notices, references } from '../shared/guides.js';
 import { hasLanguage } from '../shared/languages.js';
+import { generateReply } from './ollama.js';
 
 const accountAction = /\b(?:my|mera|meri|majha)\s+(?:bank\s+)?(?:account balance|balance|transactions?|mini[ -]?statement)\b|^(?:please\s+)?(?:check|show|tell me)\s+(?:me\s+)?(?:my\s+)?(?:account\s+)?balance\b|^(?:please\s+)?(?:send|transfer|pay)\s+(?:₹|rs\.?\s*|inr\s*|money\b|\d)|(?:मेरा|मेरी|माझ्या|माझे|माझा).*(?:बैलेंस|बॅलन्स|शिल्लक|लेनदेन|व्यवहार)|(?:रुपये|रुपए|₹)\s*(?:पाठव|भेज)/iu;
 const liveFacts = /\b(?:today'?s?|latest|current|right now|as of|updated|202[6-9])\b.*\b(?:rate|charges?|fees?|rules?|limit|deadline|eligibility)\b|\b(?:rate|charges?|fees?|rules?|limit|deadline|eligibility)\b.*\b(?:today|latest|current|right now|202[6-9])\b|(?:आज|ताज़ा|ताजा|अभी|सध्या|नवीन).*(?:दर|ब्याज|व्याज|शुल्क|मर्यादा|नियम|सीमा)|(?:दर|ब्याज|व्याज|शुल्क|मर्यादा|नियम|सीमा).*(?:आज|अभी|सध्या)/iu;
@@ -35,17 +36,16 @@ export function prepareChat({ messages, language, topic }) {
   }
   const context = [...new Set([...matches, ...matched(messages.at(-3)?.content ?? '')])].slice(0, 3);
   const guide = matches.map(id => guides[id])[0];
+  const fallback = guide ? { text: guide[language], sources: references(guide.sources), mode: 'guide' } : null;
   return {
     context,
-    fallback: guide ? {
-      text: guide[language],
-      sources: references(guide.sources),
-      mode: 'guide',
-    } : null,
+    fallback,
+    handoff: topic ? fallback : null,
   };
 }
 
-export async function answerChat(chat) {
-  const { handoff, fallback } = prepareChat(chat);
-  return handoff ?? fallback;
+export async function answerChat(chat, signal) {
+  const { handoff, fallback, context } = prepareChat(chat);
+  if (handoff) return handoff;
+  return await generateReply(chat, context, signal) ?? fallback;
 }

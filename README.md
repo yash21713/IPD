@@ -1,17 +1,29 @@
 # JanSathi
 
-JanSathi is a banking guide for underbanked communities in India. It offers plain-language help with bank accounts, UPI, government schemes, and fraud in English, Hindi, and Marathi.
+JanSathi is a voice-enabled banking guide for underbanked communities in India. It offers plain-language help with bank accounts, UPI, government schemes, and fraud in English, Hindi, and Marathi.
 
 ## Run locally
 
-Use Node.js 22.12 or newer.
+Use Node.js 22.12 or newer. Install and launch [Ollama](https://ollama.com/download) for open-ended questions and conversational follow-ups.
 
 ```sh
 npm ci
+ollama pull gemma3:4b
+npm run setup:voice
 npm run build
 npm start
 ```
 
-Open [JanSathi on localhost](http://127.0.0.1:4173). For frontend development, run `npm run dev` in a second terminal while the API is running.
+Open [JanSathi on localhost](http://127.0.0.1:4173). Choose a language, speak or type a question, and select **Listen** on a reply. Voice input puts an editable transcript in the message box before you send it.
 
-The application provides general banking education and official references. Personal account access and payments are handled by banks and payment providers.
+The voice setup downloads about 910 MB of model files once. On Windows x64 it also installs Whisper's command-line tool in the project runtime directory. On other platforms install [whisper.cpp](https://github.com/ggml-org/whisper.cpp) and put `whisper-cli` on your PATH before starting the server. You can skip voice setup for a text-only run.
+
+For microphone access use localhost or HTTPS and grant access in the browser. If the preview or device blocks your microphone, open the same URL in Chrome or Edge. The error message also offers a short audio-file upload.
+
+## Development
+
+Keep the API running on port 4173 and run `npm run dev` in a second terminal for Vite's development server. Run `npm test` for the API and audio regression checks. See [.env.example](.env.example) for overrides.
+
+Speech recognition runs on the application host with [Whisper](https://github.com/ggml-org/whisper.cpp). Playback uses [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) for English and Hindi and [Bol TTS](https://huggingface.co/shreyask/bol-tts-marathi-onnx) for Marathi. No API key is required. The app keeps the chat in the open tab and deletes temporary microphone files after transcription.
+
+The guided topics continue to work when Ollama is unavailable. The model runs on the application host and uses a small set of verified reference notes. For current rates, rules, and personal account access, JanSathi directs users to official sources and banking providers.
