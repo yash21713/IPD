@@ -26,6 +26,9 @@ export function readChat(body) {
 
 export function prepareChat({ messages, language, topic }) {
   const question = messages.at(-1).content;
+  if (/\b(?:human help|talk to (?:a|an) (?:human|agent|advisor)|speak to (?:a|an) (?:human|agent|advisor)|contact (?:an? )?(?:agent|bank mitra)|request (?:staff|human) help)\b|कर्मचारी से बात|बैंक मित्र से बात|बँक मित्राशी बोल|कर्मचाऱ्याशी बोल/iu.test(question)) {
+    return { handoff: { text: notices.support[language] ?? notices.support.en, sources: [], mode: 'tool', action: { type: 'support' } } };
+  }
   const projection = !topic && growthAction(question, messages.at(-3)?.content);
   if (projection) {
     return { handoff: { text: notices.projection[language] ?? notices.projection.en, sources: [], mode: 'tool', action: projection } };
@@ -52,7 +55,7 @@ export function prepareChat({ messages, language, topic }) {
   };
 }
 
-export async function answerChat(chat, signal) {
+export async function answerChat(chat, signal, documents = []) {
   const { handoff, fallback, context, research } = prepareChat(chat);
   if (handoff) return handoff;
   if (research) {
@@ -66,5 +69,5 @@ export async function answerChat(chat, signal) {
       mode: 'guide',
     };
   }
-  return await generateReply(chat, context, signal) ?? fallback;
+  return await generateReply(chat, context, signal, [], documents) ?? fallback;
 }

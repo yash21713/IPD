@@ -447,6 +447,12 @@ dialog::backdrop { background: #112d2559; backdrop-filter: blur(3px); }
 .quiz-feedback { line-height: 1.5; margin-top: 10px; }
 .offline-passbook { margin-top: 8px; padding: 8px 10px; border-radius: 9px; background: #f3ecd5; color: #654821; }
 .print-guide-frame { position: fixed; width: 1px; height: 1px; right: 0; bottom: 0; border: 0; }
+.ticket-list { margin-top: 14px; }
+.ticket-list strong, .ticket-list p { overflow-wrap: anywhere; }
+.help-desk { margin-top: 0; }
+.staff-sources { padding: 0; list-style: none; }
+.staff-sources li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-bottom: 1px solid #dfe8dc; }
+.staff-sources li span { flex: 1 1 120px; }
 @media (max-width: 390px) {
   .growth-inputs { grid-template-columns: 1fr; }
   .growth-column small { font-size: .69rem; }

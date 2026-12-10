@@ -7,6 +7,8 @@ import { maxWaveBytes } from '../shared/audio.js';
 import { hasLanguage } from '../shared/languages.js';
 import { createBank, mountBank } from './bank.js';
 import { openDatabase } from './database.js';
+import { createKnowledge } from './knowledge.js';
+import { mountStaff } from './staff.js';
 
 const app = express();
 app.disable('x-powered-by');
@@ -17,14 +19,18 @@ app.use('/api', (_request, response, next) => {
 
 app.get('/api/health', (_request, response) => response.json({ ok: true }));
 const db = openDatabase();
-mountBank(app, createBank(db), express.json({ limit: '8kb' }));
+const bank = createBank(db);
+const knowledge = createKnowledge(db);
+mountBank(app, bank, express.json({ limit: '8kb' }));
+mountStaff(app, { db, bank, knowledge, json: express.json({ limit: '96kb' }), pdf: express.raw({ type: 'application/pdf', limit: '4mb' }) });
 
 app.post('/api/chat', express.json({ limit: '80kb' }), async (request, response) => {
   const chat = readChat(request.body);
   if (!chat) return response.status(400).json({ error: 'invalidChat' });
   const controller = new AbortController();
   response.on('close', () => controller.abort());
-  const answer = await answerChat(chat, controller.signal);
+  const documents = knowledge.retrieve(chat.messages.at(-1).content, chat.language);
+  const answer = await answerChat(chat, controller.signal, documents);
   if (controller.signal.aborted) return;
   return answer ? response.json(answer) : response.status(503).json({ error: 'unavailable' });
 });

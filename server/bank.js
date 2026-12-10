@@ -105,15 +105,17 @@ export function createBank(db, clock = Date.now) {
   return { open, snapshot, preview, review, confirm };
 }
 
+export function demoSession(bank, request, response) {
+  const cookie = /(?:^|;\s*)jansathi_demo=([a-f0-9-]+)(?=;|$)/u.exec(request.get('cookie') ?? '')?.[1];
+  const id = bank.open(cookie);
+  if (cookie !== id) response.cookie('jansathi_demo', id, {
+    maxAge: 365 * 86_400_000, sameSite: 'strict', httpOnly: true, secure: request.secure, path: '/api',
+  });
+  return id;
+}
+
 export function mountBank(app, bank, parseJson) {
-  function session(request, response) {
-    const cookie = /(?:^|;\s*)jansathi_demo=([a-f0-9-]+)(?=;|$)/u.exec(request.get('cookie') ?? '')?.[1];
-    const id = bank.open(cookie);
-    if (cookie !== id) response.cookie('jansathi_demo', id, {
-      maxAge: 365 * 86_400_000, sameSite: 'strict', httpOnly: true, secure: request.secure, path: '/api',
-    });
-    return id;
-  }
+  const session = (request, response) => demoSession(bank, request, response);
   const send = (response, output) => response.status(output.status ?? 200).json(output);
   app.get('/api/bank', (request, response) => send(response, bank.snapshot(session(request, response))));
   app.post('/api/bank/payments', parseJson, (request, response) =>

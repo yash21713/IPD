@@ -37,3 +37,9 @@ Ask “How will ₹10,000 grow in an FD at 6%?” to open a prefilled projection
 Open **Government schemes** to narrow the guides by goal and, for retirement, by age band. Each guide has playback and an official link. The **Safety quiz** is available from the scheme finder, Help, or by asking the assistant for a quiz.
 
 After opening the demo bank online, the browser can show its last synced passbook on localhost or HTTPS if the server or connection goes offline. Offline passbook access is read-only. Use **Save offline** on a scheme to save the text and available spoken audio on that device. **Saved guides** lets you replay cached audio or use the browser's print dialog to save a PDF.
+
+### Demo help desk
+
+Open **Help → Ask demo staff** to leave a request and see replies in the same browser. The customer decides what to send. Staff can update the request status and respond from **Help → Staff workspace**. The local login code is generated in `.runtime/staff-code.txt` on first start. You can override it with `JANSATHI_STAFF_CODE` in `.env`.
+
+Staff can paste reference text or import text from the first ten pages of a PDF up to 4 MB. Review the text and add its official link before publishing. Published references are searched locally by keyword, and the assistant can cite them. PDF files and scanned-page images are not retained.

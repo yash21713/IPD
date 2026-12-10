@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   ArrowRight, ArrowUp, ArrowUpRight, AudioLines, ChartNoAxesCombined, ChevronDown, CircleHelp,
-  Landmark, Languages, MessageCircle, Mic, Plus, ScanLine, ShieldCheck, Sprout, Square, Volume2, Wallet, X,
+  HandHelping, Landmark, Languages, MessageCircle, Mic, Plus, ScanLine, ShieldCheck, Sprout, Square, Volume2, Wallet, X,
 } from 'lucide-react';
 import '@fontsource-variable/dm-sans';
 import '@fontsource-variable/noto-sans-devanagari';
@@ -13,6 +13,8 @@ import { useVoice } from './useVoice.js';
 import { BankDialog, bankLabel } from './BankDialog.jsx';
 import { GrowthDialog, growthLabel } from './GrowthDialog.jsx';
 import { LearningDialog, learningLabel } from './LearningDialog.jsx';
+import { StaffDialog } from './StaffDialog.jsx';
+import { SupportDialog, supportLabel } from './SupportDialog.jsx';
 import { Glass } from './ToolDialog.jsx';
 import './style.css';
 
@@ -49,6 +51,16 @@ function Help({ dialogRef, t, language, onTool }) {
           dialogRef.current.close();
           onTool({ type: 'learning', view: 'quiz' });
         }}>{learningLabel(language, 'quiz')}</button>
+        <div className="tool-actions help-desk">
+          <button className="tool-secondary" type="button" onClick={() => {
+            dialogRef.current.close();
+            onTool({ type: 'support' });
+          }}>{supportLabel(language)}</button>
+          <button className="tool-text" type="button" onClick={() => {
+            dialogRef.current.close();
+            onTool({ type: 'staff' });
+          }}>Staff workspace</button>
+        </div>
         <div className="help-urgent">
           <strong>{t.fraudHelp}</strong>
           <div className="help-links">
@@ -63,17 +75,22 @@ function Help({ dialogRef, t, language, onTool }) {
 
 function Message({ message, t, onListen, playing, loading, micBusy, onTool }) {
   const assistant = message.role === 'assistant';
+  const action = message.action;
+  const toolButtons = {
+    bank: [Wallet, bankLabel],
+    growth: [ChartNoAxesCombined, growthLabel],
+    learning: [Sprout, learningLabel],
+    support: [HandHelping, supportLabel],
+  };
+  const [ToolIcon, toolLabel] = toolButtons[action?.type] ?? [];
   return (
     <article className={`turn ${assistant ? 'assistant-turn' : 'user-turn'}`} lang={languages[message.language].locale}>
       {assistant && <VoiceMark className="turn-mark" />}
       <div className="turn-body">
         <div className="bubble">{message.content}</div>
-        {['bank', 'growth', 'learning'].includes(message.action?.type) && (
-          <button type="button" className="message-tool" onClick={() => onTool(message.action)} disabled={micBusy}>
-            {message.action.type === 'bank' ? <Wallet size={17} aria-hidden="true" />
-              : message.action.type === 'growth' ? <ChartNoAxesCombined size={17} aria-hidden="true" /> : <Sprout size={17} aria-hidden="true" />}
-            {message.action.type === 'bank' ? bankLabel(message.language) : message.action.type === 'growth' ? growthLabel(message.language)
-              : learningLabel(message.language, message.action.view)}
+        {ToolIcon && (
+          <button type="button" className="message-tool" onClick={() => onTool(action)} disabled={micBusy}>
+            <ToolIcon size={17} aria-hidden="true" /> {toolLabel(message.language, action.view)}
             <ArrowRight size={16} aria-hidden="true" />
           </button>
         )}
@@ -332,6 +349,8 @@ function App() {
         onGrowth={balance => openTool({ type: 'growth', principal: String(balance / 100) })} growthLabel={growthLabel(language)} />}
       {tool?.type === 'growth' && <GrowthDialog action={tool} language={language} onClose={() => setTool(null)} />}
       {tool?.type === 'learning' && <LearningDialog action={tool} language={language} onClose={() => setTool(null)} />}
+      {tool?.type === 'support' && <SupportDialog language={language} onClose={() => setTool(null)} />}
+      {tool?.type === 'staff' && <StaffDialog language={language} onClose={() => setTool(null)} />}
     </div>
   );
 }

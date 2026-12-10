@@ -47,6 +47,11 @@ export const guides = {
 };
 
 export const notices = {
+  support: {
+    en: 'You can leave a message for demo staff and read their reply here. Keep real account numbers, PINs and OTPs private.',
+    hi: 'डेमो कर्मचारी के लिए संदेश छोड़ें और जवाब यहीं देखें। असली खाता नंबर, पिन और ओटीपी साझा न करें।',
+    mr: 'डेमो कर्मचाऱ्यासाठी संदेश ठेवा आणि उत्तर इथे पाहा. खरा खाते क्रमांक, पिन आणि ओटीपी शेअर करू नका.',
+  },
   schemeFinder: {
     en: 'Use the scheme finder to narrow the guides by your goal. Each guide links to the official eligibility and application details.',
     hi: 'अपने लक्ष्य के हिसाब से योजनाएँ खोजें। हर गाइड में पात्रता और आवेदन की सरकारी जानकारी का लिंक है।',
