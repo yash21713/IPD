@@ -35,3 +35,5 @@ Every browser gets a sample savings account with ₹25,000 in pretend money. Rev
 Ask “How will ₹10,000 grow in an FD at 6%?” to open a prefilled projection. Tap a bar to see the estimated balance at that point. The calculator also accepts a demo balance or your own starting amount and can show the effect of adding money monthly. Projections stay in the tab.
 
 Open **Government schemes** to narrow the guides by goal and, for retirement, by age band. Each guide has playback and an official link. The **Safety quiz** is available from the scheme finder, Help, or by asking the assistant for a quiz.
+
+After opening the demo bank online, the browser can show its last synced passbook on localhost or HTTPS if the server or connection goes offline. Offline passbook access is read-only. Use **Save offline** on a scheme to save the text and available spoken audio on that device. **Saved guides** lets you replay cached audio or use the browser's print dialog to save a PDF.

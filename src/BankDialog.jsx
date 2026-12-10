@@ -6,6 +6,7 @@ import { languages } from '../shared/languages.js';
 import { copy } from './copy.js';
 import { ToolDialog } from './ToolDialog.jsx';
 import { useVoice } from './useVoice.js';
+import { offlinePassbook, savePassbook } from './offline.js';
 
 const strings = {
   en: {
@@ -19,6 +20,7 @@ const strings = {
     invalidCode: 'That code does not match. Check the six digits.', expired: 'This verification has ended. Start a new payment.',
     reviewRequired: 'Review the payment again to get a new code.', unavailable: 'The demo bank is temporarily unavailable.',
     to: 'Payee', from: 'Demo account',
+    offline: 'Offline passbook · saved balance only', synced: 'Last updated',
   },
   hi: {
     title: 'डेमो बैंक', practice: 'काल्पनिक पैसों से अभ्यास करें।', balance: 'उपलब्ध बैलेंस', activity: 'हाल के लेनदेन', opening: 'शुरुआती बैलेंस',
@@ -31,6 +33,7 @@ const strings = {
     invalidCode: 'कोड मेल नहीं खाता। छह अंक जाँचें।', expired: 'पुष्टि की अवधि खत्म हो गई। नया भुगतान शुरू करें।',
     reviewRequired: 'नए कोड के लिए भुगतान फिर जाँचें।', unavailable: 'डेमो बैंक अभी उपलब्ध नहीं है।',
     to: 'पाने वाला', from: 'डेमो खाता',
+    offline: 'ऑफ़लाइन पासबुक · सहेजा हुआ बैलेंस', synced: 'आखिरी अपडेट',
   },
   mr: {
     title: 'डेमो बँक', practice: 'काल्पनिक पैशांनी सराव करा.', balance: 'उपलब्ध शिल्लक', activity: 'अलीकडचे व्यवहार', opening: 'सुरुवातीची शिल्लक',
@@ -43,13 +46,22 @@ const strings = {
     invalidCode: 'कोड जुळत नाही. सहा अंक तपासा.', expired: 'पडताळणीची वेळ संपली. नवीन पेमेंट सुरू करा.',
     reviewRequired: 'नवीन कोडसाठी पेमेंट पुन्हा तपासा.', unavailable: 'डेमो बँक सध्या उपलब्ध नाही.',
     to: 'प्राप्तकर्ता', from: 'डेमो खाते',
+    offline: 'ऑफलाइन पासबुक · साठवलेली शिल्लक', synced: 'शेवटची नोंद',
   },
 };
 
 export async function getDemoBank(signal) {
-  const reply = await fetch('/api/bank', { signal });
-  if (!reply.ok) throw new Error('unavailable');
-  return reply.json();
+  try {
+    const reply = await fetch('/api/bank', { signal });
+    if (!reply.ok) throw new Error('unavailable');
+    const bank = await reply.json();
+    savePassbook(bank);
+    return bank;
+  } catch (error) {
+    const saved = !signal?.aborted && offlinePassbook();
+    if (saved) return saved;
+    throw error;
+  }
 }
 
 async function bankRequest(path, body) {
@@ -75,19 +87,34 @@ export function BankDialog({ action, language, onClose, onGrowth, growthLabel })
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [heard, setHeard] = useState(null);
+  const [disconnected, setDisconnected] = useState(() => !navigator.onLine);
   const voice = useVoice(text => {
     const phrase = text.toLowerCase().replace(/[.!?।,]/gu, '').trim();
     setHeard(/^(?:yes|i confirm(?: the payment)?|confirm|हाँ|हां|मैं पुष्टि करत[ाी] हूँ|हो|मी खात्री करत[ोे])$/iu.test(phrase));
   });
   const money = paise => rupees(paise, language);
   const date = new Intl.DateTimeFormat(languages[language].locale, { day: 'numeric', month: 'short' });
+  const syncTime = new Intl.DateTimeFormat(languages[language].locale, { dateStyle: 'medium', timeStyle: 'short' });
+  const offline = disconnected || bank?.offline;
 
   useEffect(() => {
     const controller = new AbortController();
-    getDemoBank(controller.signal).then(setBank).catch(() => {
+    const load = () => getDemoBank(controller.signal).then(saved => {
+      setBank(saved);
+      if (saved.offline) setView('balance');
+    }).catch(() => {
       if (!controller.signal.aborted) setError('unavailable');
     });
-    return () => controller.abort();
+    const lost = () => { setDisconnected(true); setView('balance'); };
+    const back = () => { setDisconnected(false); setError(''); load(); };
+    load();
+    window.addEventListener('offline', lost);
+    window.addEventListener('online', back);
+    return () => {
+      controller.abort();
+      window.removeEventListener('offline', lost);
+      window.removeEventListener('online', back);
+    };
   }, []);
 
   function go(next) {
@@ -123,6 +150,9 @@ export function BankDialog({ action, language, onClose, onGrowth, growthLabel })
   return (
     <ToolDialog title={t.title} closeLabel={interfaceCopy.close} onClose={onClose}>
       <p className="tool-note">{t.practice}</p>
+      {bank && offline && <p className="tool-note offline-passbook" role="status">
+        {t.offline}. {t.synced} {syncTime.format(bank.syncedAt)}.
+      </p>}
       {error && <p className="tool-error" role="alert">{t[error]}</p>}
       {!bank && !error && <p role="status">{t.loading}</p>}
       {bank && view === 'balance' && (
@@ -130,10 +160,10 @@ export function BankDialog({ action, language, onClose, onGrowth, growthLabel })
           <div className="balance-display">
             <span>{t.balance}</span><strong>{money(bank.balance)}</strong><small>{bank.account}</small>
           </div>
-          <div className="tool-actions">
+          {!offline && <div className="tool-actions">
             <button type="button" className="tool-primary" onClick={() => start('transfer')}>{t.send}</button>
             <button type="button" className="tool-secondary" onClick={() => start('bill')}>{t.bill}</button>
-          </div>
+          </div>}
           <button className="tool-text" type="button" onClick={() => onGrowth(bank.balance)}>{growthLabel}</button>
           <h3 className="tool-subheading">{t.activity}</h3>
           <ul className="ledger-list">
@@ -207,6 +237,7 @@ export function BankDialog({ action, language, onClose, onGrowth, growthLabel })
           event.preventDefault();
           run(async () => {
             const output = await bankRequest('/' + payment.id + '/confirm', { code: asciiDigits(code) });
+            savePassbook(output.bank);
             setBank(output.bank);
             go('receipt');
           });

@@ -445,6 +445,8 @@ dialog::backdrop { background: #112d2559; backdrop-filter: blur(3px); }
 .quiz-answers button { justify-content: start; text-align: start; }
 .quiz-answers button[aria-pressed='true'] { outline: 2px solid #39735b; outline-offset: -2px; opacity: 1; }
 .quiz-feedback { line-height: 1.5; margin-top: 10px; }
+.offline-passbook { margin-top: 8px; padding: 8px 10px; border-radius: 9px; background: #f3ecd5; color: #654821; }
+.print-guide-frame { position: fixed; width: 1px; height: 1px; right: 0; bottom: 0; border: 0; }
 @media (max-width: 390px) {
   .growth-inputs { grid-template-columns: 1fr; }
   .growth-column small { font-size: .69rem; }

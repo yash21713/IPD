@@ -188,7 +188,7 @@ export function useVoice(onTranscript) {
     }
   }
 
-  async function play(id, text, language) {
+  async function play(id, text, language, loadSaved) {
     if (captureTask.current) return;
     const previous = playbackTask.current;
     stopPlayback();
@@ -201,13 +201,16 @@ export function useVoice(onTranscript) {
       task.context = new AudioContext();
       await task.context.resume();
       if (playbackTask.current !== task) return;
-      const response = await fetch('/api/speak', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ language, text }),
-        signal: task.controller.signal,
-      });
-      if (!response.ok) throw new Error('Audio unavailable');
+      let response = loadSaved ? await loadSaved() : null;
+      if (!response) {
+        response = await fetch('/api/speak', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ language, text }),
+          signal: task.controller.signal,
+        });
+        if (!response.ok) throw new Error('Audio unavailable');
+      }
       const buffer = await task.context.decodeAudioData(await response.arrayBuffer());
       if (playbackTask.current !== task) return;
       task.source = task.context.createBufferSource();
