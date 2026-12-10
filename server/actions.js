@@ -71,3 +71,23 @@ export function growthAction(question, previous = '') {
     ...fields,
   };
 }
+
+export function learningAction(question) {
+  if (/\b(?:quiz|practice safe banking|test me on (?:upi|fraud))\b|सुरक्षा सवाल|सुरक्षेचे प्रश्न/iu.test(question)) {
+    return { type: 'learning', view: 'quiz' };
+  }
+  const choices = [
+    ['farm', /\b(?:farmers?|farming|pm[ -]?kisan|farm support)\b|खेती|किसान|शेती|शेतकरी/iu],
+    ['retirement', /\b(?:retirement|pension|atal|senior citizen)\b|पेंशन|पेन्शन|निवृत्ती/iu],
+    ['child', /\b(?:sukanya|girl child|daughter)\b|सुकन्या|बेटी|मुलगी/iu],
+    ['account', /\b(?:jan[ -]?dhan|pmjdy|bank account)\b|जन\s*धन/iu],
+  ];
+  if (!/\b(?:today|current|latest|rate)\b|ताज़ा|आज|सध्या/iu.test(question) &&
+      /\b(?:schemes?|eligible|eligibility|apply|qualify|benefit|recommend)\b|योजना|पात्र|आवेदन|अर्ज|लाभ/iu.test(question)) {
+    const match = choices.find(([, pattern]) => pattern.test(question));
+    if (match || /government schemes?|सरकारी योजना/iu.test(question)) {
+      return { type: 'learning', view: 'schemes', ...(match ? { goal: match[0] } : {}) };
+    }
+  }
+  return null;
+}

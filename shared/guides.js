@@ -47,6 +47,16 @@ export const guides = {
 };
 
 export const notices = {
+  schemeFinder: {
+    en: 'Use the scheme finder to narrow the guides by your goal. Each guide links to the official eligibility and application details.',
+    hi: 'अपने लक्ष्य के हिसाब से योजनाएँ खोजें। हर गाइड में पात्रता और आवेदन की सरकारी जानकारी का लिंक है।',
+    mr: 'तुमच्या गरजेनुसार योजना शोधा. प्रत्येक मार्गदर्शकात पात्रता व अर्जासाठी अधिकृत दुवा आहे.',
+  },
+  quiz: {
+    en: 'Try three short questions about keeping your account and money safe. You can listen to the questions and answers.',
+    hi: 'अपना खाता और पैसा सुरक्षित रखने के लिए तीन छोटे सवाल आज़माएँ। सवाल और जवाब सुन भी सकते हैं।',
+    mr: 'खाते आणि पैसे सुरक्षित ठेवण्यावर तीन छोटे प्रश्न सोडवा. प्रश्न आणि उत्तरे ऐकता येतात.',
+  },
   projection: {
     en: 'I opened the savings calculator with the details from your question. Change the time or amounts to see how the estimate changes.',
     hi: 'मैंने आपके सवाल की जानकारी बचत कैलकुलेटर में भर दी है। अनुमान कैसे बदलता है, यह देखने के लिए समय या रकम बदलें।',

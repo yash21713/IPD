@@ -433,6 +433,18 @@ dialog::backdrop { background: #112d2559; backdrop-filter: blur(3px); }
 .growth-details table { border-collapse: collapse; width: 100%; }
 .growth-details th, .growth-details td { text-align: start; padding: 6px 3px; border-bottom: 1px solid #dfe8dc; }
 .growth-assumptions { margin-top: 10px; font-size: .84rem; }
+.scheme-rule { margin-block: 12px; }
+.scheme-list { display: grid; gap: 9px; }
+.scheme-card, .sample-question { padding: 14px; background: #edf5eb; border-radius: 12px; }
+.scheme-card p { margin-top: 5px; line-height: 1.5; }
+.scheme-card .tool-actions { margin-bottom: 0; }
+.scheme-card a.tool-text { display: inline-flex; align-items: center; gap: 4px; }
+.sample-question { margin-top: 13px; }
+.sample-question h3 { margin-top: 5px; }
+.quiz-answers { display: grid; gap: 7px; }
+.quiz-answers button { justify-content: start; text-align: start; }
+.quiz-answers button[aria-pressed='true'] { outline: 2px solid #39735b; outline-offset: -2px; opacity: 1; }
+.quiz-feedback { line-height: 1.5; margin-top: 10px; }
 @media (max-width: 390px) {
   .growth-inputs { grid-template-columns: 1fr; }
   .growth-column small { font-size: .69rem; }

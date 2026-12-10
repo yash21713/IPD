@@ -12,6 +12,7 @@ import { copy } from './copy.js';
 import { useVoice } from './useVoice.js';
 import { BankDialog, bankLabel } from './BankDialog.jsx';
 import { GrowthDialog, growthLabel } from './GrowthDialog.jsx';
+import { LearningDialog, learningLabel } from './LearningDialog.jsx';
 import { Glass } from './ToolDialog.jsx';
 import './style.css';
 
@@ -30,7 +31,7 @@ function VoiceMark({ className = '' }) {
   return <span className={`voice-mark ${className}`} aria-hidden="true"><AudioLines /></span>;
 }
 
-function Help({ dialogRef, t }) {
+function Help({ dialogRef, t, language, onTool }) {
   return (
     <dialog ref={dialogRef} aria-labelledby="help-title" onClick={event => {
       if (event.target === event.currentTarget) dialogRef.current.close();
@@ -44,6 +45,10 @@ function Help({ dialogRef, t }) {
         </div>
         <p>{t.helpIntro}</p>
         <p>{t.bankHelp}</p>
+        <button className="tool-text" type="button" onClick={() => {
+          dialogRef.current.close();
+          onTool({ type: 'learning', view: 'quiz' });
+        }}>{learningLabel(language, 'quiz')}</button>
         <div className="help-urgent">
           <strong>{t.fraudHelp}</strong>
           <div className="help-links">
@@ -63,10 +68,12 @@ function Message({ message, t, onListen, playing, loading, micBusy, onTool }) {
       {assistant && <VoiceMark className="turn-mark" />}
       <div className="turn-body">
         <div className="bubble">{message.content}</div>
-        {['bank', 'growth'].includes(message.action?.type) && (
+        {['bank', 'growth', 'learning'].includes(message.action?.type) && (
           <button type="button" className="message-tool" onClick={() => onTool(message.action)} disabled={micBusy}>
-            {message.action.type === 'bank' ? <Wallet size={17} aria-hidden="true" /> : <ChartNoAxesCombined size={17} aria-hidden="true" />}
-            {message.action.type === 'bank' ? bankLabel(message.language) : growthLabel(message.language)}
+            {message.action.type === 'bank' ? <Wallet size={17} aria-hidden="true" />
+              : message.action.type === 'growth' ? <ChartNoAxesCombined size={17} aria-hidden="true" /> : <Sprout size={17} aria-hidden="true" />}
+            {message.action.type === 'bank' ? bankLabel(message.language) : message.action.type === 'growth' ? growthLabel(message.language)
+              : learningLabel(message.language, message.action.view)}
             <ArrowRight size={16} aria-hidden="true" />
           </button>
         )}
@@ -309,7 +316,8 @@ function App() {
               const Icon = topicIcons[topic];
               return (
                 <Glass as="button" type="button" className={`topic-card topic-${topic}`} key={topic}
-                  disabled={pending || micBusy} onClick={() => send(t.topic[topic][1], topic)}>
+                    disabled={pending || micBusy} onClick={() => topic === 'schemes'
+                      ? openTool({ type: 'learning', view: 'schemes' }) : send(t.topic[topic][1], topic)}>
                   <span className="topic-icon"><Icon size={20} aria-hidden="true" /></span>
                   <span>{t.topic[topic][0]}</span>
                   <ArrowRight className="topic-arrow" size={16} aria-hidden="true" />
@@ -319,10 +327,11 @@ function App() {
           </div>
         </section>
       </main>
-      <Help dialogRef={dialog} t={t} />
+      <Help dialogRef={dialog} t={t} language={language} onTool={openTool} />
       {tool?.type === 'bank' && <BankDialog action={tool} language={language} onClose={() => setTool(null)}
         onGrowth={balance => openTool({ type: 'growth', principal: String(balance / 100) })} growthLabel={growthLabel(language)} />}
       {tool?.type === 'growth' && <GrowthDialog action={tool} language={language} onClose={() => setTool(null)} />}
+      {tool?.type === 'learning' && <LearningDialog action={tool} language={language} onClose={() => setTool(null)} />}
     </div>
   );
 }
